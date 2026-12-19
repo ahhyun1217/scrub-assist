@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>수술실 1인칭 연습 (가상)</title>
+  <link rel="stylesheet" href="or.css">
+</head>
+<body>
+  <div id="view" aria-hidden="true"></div>
+  <div class="glass" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div id="ring" hidden aria-hidden="true"><span></span></div>
+  <button id="arrow" type="button" hidden><b aria-hidden="true">➜</b><span>이쪽을 보세요</span></button>
+  <header class="bar">
+    <span class="badge">가상 시나리오</span>
+    <span id="where"></span>
+    <span class="spacer"></span>
+    <button id="sound" type="button" hidden></button>
+    <button id="quit" type="button" hidden>그만하기</button>
+  </header>
+  <main id="ui"></main>
+  <aside id="senior" hidden>
+    <!-- 안경에 뜨는 선배의 말. 채팅처럼 쌓이지 않고 잠깐 보였다 사라진다 -->
+    <div id="seniorSay" role="status" aria-live="polite" hidden><small>선배</small><p></p></div>
+    <button id="seniorBtn" type="button" aria-expanded="false" aria-controls="seniorBox">선배에게 묻기</button>
+    <section id="seniorBox" hidden aria-label="선배에게 물어보기">
+      <div id="seniorHear" hidden><s><u></u><u></u><u></u><u></u><u></u></s><span>듣고 있어요. 말해 보세요</span></div>
+      <form id="seniorForm"><input id="seniorQ" maxlength="200" autocomplete="off" placeholder="글로 물어도 돼요" aria-label="질문"><button type="submit">묻기</button></form>
+      <p class="fine">AI 선배입니다. 실제 환자 정보나 이름은 말하거나 적지 마세요.</p>
+    </section>
+  </aside>
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+  <script type="module" src="or.js"></script>
+</body>
+</html>

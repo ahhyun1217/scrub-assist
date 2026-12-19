@@ -1,0 +1,954 @@
+{
+  "meta": {
+    "title": "수술 중 추가 수술 이벤트",
+    "version": "emergencies-v1-2026-12-19",
+    "note": "어떤 수술을 더 할지는 의사가 정한다. 여기서는 빨리 알아차리고, 알리고, 준비하는 것을 연습한다.",
+    "kit_results": {
+      "need": "꼭 필요",
+      "extra": "방마다 다름",
+      "no": "지금은 필요 없음"
+    },
+    "explain_note": "cause(왜 생기나)와 harm(그대로 두면)은 배우기 쉽게 쓴 일반 설명이다. 출처를 하나씩 확인하지 않았으므로 현장 확인 필요"
+  },
+  "sources": {
+    "T1": {
+      "title": "Global Surgical Atlas (Vanderbilt), Trauma Laparotomy",
+      "url": "https://www.vumc.org/global-surgical-atlas/sites/default/files/public_files/PDF/Trauma-Laparotomy.pdf",
+      "note": "CC BY-SA 3.0. 자원이 부족한 환경을 위한 교과서"
+    },
+    "T2": {
+      "title": "영국 국방부 임상지침, External Fixation Configurations",
+      "url": "https://cgo.mod.uk/clinical-guidelines-for-operations/treatment-guidelines/musculoskeletal/external-fixation-ex-fix-configurations-for-common-fractures/",
+      "note": "군 의료 지침. 국내 병원 세트와 다를 수 있음"
+    },
+    "T3": {
+      "title": "중증 외상성 뇌손상을 동반한 다발성 외상의 수술 중 관리 종설 (PMC8745292)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8745292/",
+      "note": "CC BY 4.0. 여러 팀의 동시 수술은 전문가 합의 수준의 권고이고, 훈련과 시뮬레이션이 필요하다고 소개"
+    },
+    "C1": {
+      "title": "Children's Health Ireland, Swab, Sharps & Instruments Count SOP (2020-12)",
+      "url": "https://media.childrenshealthireland.ie/documents/Theatre-SOP-Swab-Sharps-Instruments-Count-Dec-2020.pdf",
+      "note": "아일랜드 어린이병원 절차서"
+    },
+    "A1": {
+      "title": "AORN, Recommended Practices for Sponge, Sharp, and Instrument Counts (2005 공개 검토안)",
+      "url": "https://www.infectioncontroltoday.com/view/aorns-recommended-practices-sponge-sharp-and-instrument-counts-review",
+      "note": "오래된 검토안"
+    },
+    "L1": {
+      "title": "StatPearls, Laparoscopic Cholecystectomy",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK448145/",
+      "note": "scenario.json의 L1과 같은 자료"
+    }
+  },
+  "targets": {
+    "leg": "환자의 다리",
+    "abdomen": "환자의 배",
+    "monitor": "복강경 모니터",
+    "second_table": "두 번째 기구대"
+  },
+  "events": [
+    {
+      "id": "em_leg",
+      "surgery": "open_abdomen",
+      "title": "개복 중에 다리 골절이 발견됐다",
+      "added": "외고정술",
+      "target": "leg",
+      "scene": "교통사고로 들어온 가상 환자의 배를 열고 출혈을 잡는 중입니다.",
+      "cues": [
+        "순회: 어, 저기 좀 이상한데요?",
+        "마취과: 배 쪽 말고 다른 데서도 피가 나는 것 같아요.",
+        "(수술포 한쪽이 조금씩 젖어 갑니다)"
+      ],
+      "avoid": [
+        "다리",
+        "정강",
+        "발목",
+        "무릎",
+        "발 쪽"
+      ],
+      "found": "다리 쪽 수술포에 피가 번지고, 정강이 모양이 어긋나 있습니다.",
+      "steps": [
+        {
+          "kind": "choice",
+          "id": "tell",
+          "title": "가장 먼저 할 일",
+          "tier": "field",
+          "src": [],
+          "note": "알리는 말과 순서는 병원마다 다를 수 있어 의료진 확인 필요",
+          "prompt": "집도의는 배 안을 보고 있어 아직 모릅니다.",
+          "hint": "본 것을 짧게, 어디인지와 함께.",
+          "cause": "큰 사고에서는 눈에 띄는 상처부터 치료하느라 다른 손상이 늦게 발견되기도 합니다.",
+          "options": [
+            {
+              "id": "say",
+              "label": "\"오른쪽 다리에서 피가 납니다\"라고 바로 알린다",
+              "result": "correct",
+              "why": "무엇을 어디에서 봤는지 짧게 말하면 의사가 바로 판단할 수 있습니다."
+            },
+            {
+              "id": "wait_end",
+              "label": "배 수술이 끝나면 말한다",
+              "result": "wrong",
+              "why": "집도의는 배만 보고 있어 당신이 말하지 않으면 모릅니다.",
+              "harm": "출혈이 계속되어 환자 상태가 나빠질 수 있습니다."
+            },
+            {
+              "id": "lift",
+              "label": "수술포를 들춰 직접 확인한다",
+              "result": "wrong",
+              "why": "확인은 의사와 순회에게 맡깁니다.",
+              "harm": "멸균 영역이 깨져 배 안까지 감염 위험이 커질 수 있습니다."
+            }
+          ]
+        },
+        {
+          "kind": "kit",
+          "id": "kit",
+          "title": "외고정술 준비",
+          "tier": "guide",
+          "src": [
+            "T2"
+          ],
+          "note": "세트 구성은 병원마다 다르다. 생리식염수 세척은 이 자료에서 직접 확인하지 못해 '방마다 다름'으로 둔다",
+          "prompt": "정형외과 의사: 임시로 밖에서 고정할게요. 준비해 주세요.",
+          "hint": "뼈에 박는 것, 밖에서 잇는 것, 둘을 물려 주는 것.",
+          "cause": "상태가 불안정하면 오래 걸리는 수술 대신 밖에서 임시로 고정하기도 합니다.",
+          "items": [
+            {
+              "id": "pins",
+              "label": "외고정 핀",
+              "result": "need",
+              "why": "부러진 뼈의 위아래에 박습니다."
+            },
+            {
+              "id": "rods",
+              "label": "연결봉",
+              "result": "need",
+              "why": "몸 밖에서 핀과 핀을 잇습니다."
+            },
+            {
+              "id": "clamps",
+              "label": "외고정 클램프",
+              "result": "need",
+              "why": "핀과 봉을 물려 고정합니다."
+            },
+            {
+              "id": "brace",
+              "label": "핀 삽입용 드릴",
+              "result": "need",
+              "why": "핀을 뼈에 넣을 때 씁니다."
+            },
+            {
+              "id": "saline",
+              "label": "세척용 생리식염수",
+              "result": "extra",
+              "why": "열린 상처가 있으면 쓰일 수 있지만 이 자료에서는 확인하지 못했습니다."
+            },
+            {
+              "id": "plate",
+              "label": "금속판과 나사",
+              "result": "no",
+              "why": "지금은 임시로 밖에서 고정하기로 했습니다."
+            },
+            {
+              "id": "scope",
+              "label": "복강경 카메라",
+              "result": "no",
+              "why": "다리 고정에는 쓰지 않습니다."
+            },
+            {
+              "id": "clip",
+              "label": "클립 어플라이어",
+              "result": "no",
+              "why": "담낭관처럼 가는 관을 묶을 때 쓰는 기구입니다."
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "count",
+          "title": "새 기구와 거즈가 한꺼번에 들어왔다",
+          "tier": "guide",
+          "src": [
+            "C1",
+            "A1"
+          ],
+          "prompt": "두 번째 기구대가 들어왔습니다. 모두 서두르고 있습니다.",
+          "hint": "급할수록 빠뜨리기 쉬운 일이 있습니다.",
+          "cause": "모두 서두를 때는 새 물건을 받고 세는 일이 가장 먼저 빠집니다.",
+          "options": [
+            {
+              "id": "count_now",
+              "label": "순회와 함께 바로 세고 기록한다",
+              "result": "correct",
+              "why": "수술 중에 추가된 것은 들어온 그때 세고 바로 기록합니다."
+            },
+            {
+              "id": "count_later",
+              "label": "급하니 끝나면 한꺼번에 센다",
+              "result": "wrong",
+              "why": "처음 수를 모르면 마지막 카운트가 맞는지 알 수 없습니다.",
+              "harm": "두 수술 중 어디에 거즈가 남았는지 알 수 없게 됩니다."
+            },
+            {
+              "id": "trust_label",
+              "label": "포장에 적힌 수를 그대로 적는다",
+              "result": "wrong",
+              "why": "적힌 수와 실제가 다를 수 있어 함께 세어 확인합니다.",
+              "harm": "없는 거즈를 찾거나, 남은 거즈를 놓칠 수 있습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "em_abdomen",
+      "surgery": "fx_fixation",
+      "title": "골절 수술 중에 배가 불러 온다",
+      "added": "응급 개복술",
+      "target": "abdomen",
+      "scene": "교통사고로 다리가 부러진 가상 환자의 뼈를 고정하는 중입니다.",
+      "cues": [
+        "마취과: 혈압이 계속 떨어져요.",
+        "마취과: 다리 출혈은 많지 않은데 왜 이러지?",
+        "(모니터 숫자의 색이 바뀝니다)"
+      ],
+      "avoid": [
+        "배가",
+        "배는",
+        "배도",
+        "배 쪽",
+        "배를",
+        "복부",
+        "불러 오",
+        "불룩"
+      ],
+      "found": "배 쪽 수술포가 처음보다 불룩합니다. 혈압도 떨어지고 있습니다.",
+      "steps": [
+        {
+          "kind": "choice",
+          "id": "tell",
+          "title": "가장 먼저 할 일",
+          "tier": "field",
+          "src": [],
+          "note": "알리는 말과 순서는 병원마다 다를 수 있어 의료진 확인 필요",
+          "prompt": "집도의는 다리만 보고 있습니다.",
+          "hint": "병명을 맞히지 않아도 됩니다. 본 것을 말하세요.",
+          "cause": "배 안의 출혈은 겉으로 안 보여서, 배가 불러 오고 혈압이 떨어진 뒤에야 드러나기도 합니다.",
+          "options": [
+            {
+              "id": "say",
+              "label": "\"배가 아까보다 불러 보입니다\"라고 바로 알린다",
+              "result": "correct",
+              "why": "진단은 의사가 합니다. 달라진 것을 본 그대로 바로 알리면 됩니다."
+            },
+            {
+              "id": "diagnose",
+              "label": "\"배 안에 출혈이에요, 열어야 해요\"라고 말한다",
+              "result": "wrong",
+              "why": "진단과 수술 결정은 의사의 일입니다. 본 것을 그대로 말하세요.",
+              "harm": "짐작이 틀리면 다른 원인을 찾는 일이 늦어질 수 있습니다."
+            },
+            {
+              "id": "silent",
+              "label": "마취과가 보고 있으니 가만히 있는다",
+              "result": "wrong",
+              "why": "마취과 자리에서는 배가 안 보일 수 있습니다.",
+              "harm": "원인을 늦게 찾아 출혈이 더 심해질 수 있습니다."
+            }
+          ]
+        },
+        {
+          "kind": "kit",
+          "id": "kit",
+          "title": "응급 개복술 준비",
+          "tier": "guide",
+          "src": [
+            "T1"
+          ],
+          "note": "석션은 자료의 준비 목록에 따로 적혀 있지 않아 '방마다 다름'으로 둔다",
+          "prompt": "외과 의사: 배 열게요. 바로 준비해 주세요.",
+          "hint": "열고, 벌리고, 눌러 막고, 혈관을 잡습니다.",
+          "cause": "큰 사고에서는 다리와 배를 함께 다치는 일이 있어 준비가 갑자기 바뀝니다.",
+          "items": [
+            {
+              "id": "lap_set",
+              "label": "개복 기본 세트",
+              "result": "need",
+              "why": "배를 여는 기본 기구입니다."
+            },
+            {
+              "id": "retractor",
+              "label": "자가고정 견인기",
+              "result": "need",
+              "why": "배를 벌려 잘 보이게 합니다."
+            },
+            {
+              "id": "big_gauze",
+              "label": "큰 거즈 여러 장",
+              "result": "need",
+              "why": "출혈이 심하면 배 안 네 구역과 골반을 거즈로 빠르게 채웁니다."
+            },
+            {
+              "id": "vascular",
+              "label": "혈관 기구 세트",
+              "result": "need",
+              "why": "혈관 손상이 있을 때 씁니다."
+            },
+            {
+              "id": "cautery",
+              "label": "전기소작기",
+              "result": "need",
+              "why": "자료의 준비 목록에 들어 있습니다."
+            },
+            {
+              "id": "suction",
+              "label": "석션 추가",
+              "result": "extra",
+              "why": "흔히 쓰이지만 이 자료의 준비 목록에는 따로 없습니다."
+            },
+            {
+              "id": "rods",
+              "label": "외고정 연결봉",
+              "result": "no",
+              "why": "배를 여는 수술에는 쓰지 않습니다."
+            },
+            {
+              "id": "pouch",
+              "label": "담낭 회수 주머니",
+              "result": "no",
+              "why": "복강경으로 담낭을 꺼낼 때 씁니다."
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "count",
+          "title": "새 기구와 거즈가 한꺼번에 들어왔다",
+          "tier": "guide",
+          "src": [
+            "C1",
+            "A1"
+          ],
+          "prompt": "두 번째 기구대가 들어왔습니다. 모두 서두르고 있습니다.",
+          "hint": "급할수록 빠뜨리기 쉬운 일이 있습니다.",
+          "cause": "모두 서두를 때는 새 물건을 받고 세는 일이 가장 먼저 빠집니다.",
+          "options": [
+            {
+              "id": "count_now",
+              "label": "순회와 함께 바로 세고 기록한다",
+              "result": "correct",
+              "why": "수술 중에 추가된 것은 들어온 그때 세고 바로 기록합니다."
+            },
+            {
+              "id": "count_later",
+              "label": "급하니 끝나면 한꺼번에 센다",
+              "result": "wrong",
+              "why": "처음 수를 모르면 마지막 카운트가 맞는지 알 수 없습니다.",
+              "harm": "두 수술 중 어디에 거즈가 남았는지 알 수 없게 됩니다."
+            },
+            {
+              "id": "trust_label",
+              "label": "포장에 적힌 수를 그대로 적는다",
+              "result": "wrong",
+              "why": "적힌 수와 실제가 다를 수 있어 함께 세어 확인합니다.",
+              "harm": "없는 거즈를 찾거나, 남은 거즈를 놓칠 수 있습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "em_convert",
+      "surgery": "lap_chole",
+      "title": "복강경 중에 출혈이 생겨 개복으로 바꾼다",
+      "added": "개복 전환",
+      "target": "monitor",
+      "scene": "복강경으로 담낭을 떼어 내는 중입니다.",
+      "cues": [
+        "집도의: 잠깐만요.",
+        "집도의: 어, 이거 뭐지.",
+        "(집도의의 손이 갑자기 멈춥니다)"
+      ],
+      "avoid": [
+        "피가",
+        "피 ",
+        "피를",
+        "출혈",
+        "번지"
+      ],
+      "found": "복강경 화면에 피가 차오르고 있습니다.",
+      "steps": [
+        {
+          "kind": "choice",
+          "id": "tell",
+          "title": "가장 먼저 할 일",
+          "tier": "field",
+          "src": [
+            "L1"
+          ],
+          "note": "개복으로 바꾸는 기본 세트를 갖춰 두는 것은 L1에서 확인. 미리 부르는 시점은 현장 확인 필요",
+          "prompt": "집도의는 아직 개복하자고 말하지 않았습니다.",
+          "hint": "말이 나온 뒤에 찾으러 가면 늦을 수 있습니다.",
+          "cause": "염증이나 유착이 심하면 혈관이 잘 안 보여 출혈이 생기기도 합니다.",
+          "options": [
+            {
+              "id": "ready",
+              "label": "개복 세트를 가까이 부탁하고 집도의 말을 듣는다",
+              "result": "correct",
+              "why": "여는 결정은 집도의가 합니다. 세트가 가까우면 바로 시작할 수 있습니다."
+            },
+            {
+              "id": "open_all",
+              "label": "개복 세트를 말없이 바로 다 뜯는다",
+              "result": "wrong",
+              "why": "결정 전이라면 먼저 가까이 두고 물어봅니다.",
+              "harm": "쓰지 않은 세트까지 세어야 하고 지금 할 일을 놓칠 수 있습니다."
+            },
+            {
+              "id": "wait",
+              "label": "말할 때까지 평소처럼 기다린다",
+              "result": "wrong",
+              "why": "말이 나온 뒤에 찾기 시작하면 늦습니다.",
+              "harm": "기구를 기다리는 동안 출혈이 이어질 수 있습니다."
+            }
+          ]
+        },
+        {
+          "kind": "kit",
+          "id": "kit",
+          "title": "개복 전환 준비",
+          "tier": "field",
+          "src": [
+            "L1"
+          ],
+          "note": "개복 기본 세트는 L1에서 확인. 큰 거즈와 견인기는 외상 개복 자료에서 빌려 온 것이라 의료진 확인 필요",
+          "prompt": "집도의: 열겠습니다.",
+          "hint": "이제 카메라가 아니라 눈으로 봅니다.",
+          "cause": "카메라로 출혈 부위가 안 보이면 직접 보고 막기 위해 배를 엽니다.",
+          "items": [
+            {
+              "id": "lap_set",
+              "label": "개복 기본 세트",
+              "result": "need",
+              "why": "배를 여는 기본 기구입니다."
+            },
+            {
+              "id": "big_gauze",
+              "label": "큰 거즈 여러 장",
+              "result": "need",
+              "why": "피를 닦고 눌러 막습니다."
+            },
+            {
+              "id": "retractor",
+              "label": "견인기",
+              "result": "need",
+              "why": "배를 벌려 잘 보이게 합니다."
+            },
+            {
+              "id": "suction",
+              "label": "석션 추가",
+              "result": "extra",
+              "why": "이미 연결된 것을 쓰는 방도 있습니다."
+            },
+            {
+              "id": "trocar",
+              "label": "새 트로카",
+              "result": "no",
+              "why": "트로카는 복강경 구멍을 낼 때 씁니다."
+            },
+            {
+              "id": "pins",
+              "label": "외고정 핀",
+              "result": "no",
+              "why": "뼈를 고정하는 기구입니다."
+            },
+            {
+              "id": "lens",
+              "label": "렌즈 김 서림 방지액",
+              "result": "no",
+              "why": "이제 카메라로 보지 않습니다."
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "count",
+          "title": "새 기구와 거즈가 한꺼번에 들어왔다",
+          "tier": "guide",
+          "src": [
+            "C1",
+            "A1"
+          ],
+          "prompt": "수술 방법이 바뀌고 새 기구와 거즈가 들어왔습니다. 모두 서두르고 있습니다.",
+          "hint": "급할수록 빠뜨리기 쉬운 일이 있습니다.",
+          "cause": "모두 서두를 때는 새 물건을 받고 세는 일이 가장 먼저 빠집니다.",
+          "options": [
+            {
+              "id": "count_now",
+              "label": "순회와 함께 바로 세고 기록한다",
+              "result": "correct",
+              "why": "수술 중에 추가된 것은 들어온 그때 세고 바로 기록합니다."
+            },
+            {
+              "id": "count_later",
+              "label": "급하니 끝나면 한꺼번에 센다",
+              "result": "wrong",
+              "why": "처음 수를 모르면 마지막 카운트가 맞는지 알 수 없습니다.",
+              "harm": "두 수술 중 어디에 거즈가 남았는지 알 수 없게 됩니다."
+            },
+            {
+              "id": "trust_label",
+              "label": "포장에 적힌 수를 그대로 적는다",
+              "result": "wrong",
+              "why": "적힌 수와 실제가 다를 수 있어 함께 세어 확인합니다.",
+              "harm": "없는 거즈를 찾거나, 남은 거즈를 놓칠 수 있습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "em_bowel",
+      "surgery": "open_abdomen",
+      "title": "개복 중에 장이 찢어진 것을 봤다",
+      "added": "장 봉합",
+      "target": "abdomen",
+      "scene": "배 안의 출혈을 잡고 마무리하려는 중입니다.",
+      "cues": [
+        "마취과: 무슨 냄새 안 나요?",
+        "전공의: 어, 이거 원래 이런가요?",
+        "(집도의가 손을 멈추고 들여다봅니다)"
+      ],
+      "avoid": [
+        "장이",
+        "장에",
+        "배 안쪽",
+        "찢어",
+        "새어",
+        "누런"
+      ],
+      "found": "배 안에 누런 액체가 고입니다. 장에서 새는 것 같습니다.",
+      "steps": [
+        {
+          "kind": "choice",
+          "id": "tell",
+          "title": "가장 먼저 할 일",
+          "tier": "field",
+          "src": [],
+          "note": "출처 없이 있을 법한 상황으로 만들었다. 순서와 방법은 병원마다 달라 현장 확인 필요",
+          "prompt": "집도의는 반대쪽을 보고 있습니다.",
+          "hint": "장 안의 것이 닿은 기구는 어떻게 해야 할까요?",
+          "cause": "사고 충격이나 당기는 힘으로 장에 작은 구멍이 생기기도 합니다.",
+          "options": [
+            {
+              "id": "say",
+              "label": "\"이쪽에 누런 액체가 보입니다\"라고 알린다",
+              "result": "correct",
+              "why": "무엇인지 몰라도 됩니다. 어디에 무엇이 보이는지 바로 말합니다."
+            },
+            {
+              "id": "wipe",
+              "label": "말없이 거즈로 닦아 낸다",
+              "result": "wrong",
+              "why": "닦으면 어디서 새는지 찾기 어려워집니다.",
+              "harm": "구멍을 못 본 채 닫으면 배 안에 심한 염증이 생길 수 있습니다."
+            },
+            {
+              "id": "rinse",
+              "label": "식염수를 부어 씻어 낸다",
+              "result": "wrong",
+              "why": "집도의가 보기 전에 씻으면 새는 곳을 놓칩니다.",
+              "harm": "오염된 액체가 배 안 전체로 퍼질 수 있습니다."
+            }
+          ]
+        },
+        {
+          "kind": "kit",
+          "id": "kit",
+          "title": "장 봉합 준비",
+          "tier": "field",
+          "src": [],
+          "note": "출처 없이 있을 법한 준비로 만들었다. 세트 구성은 병원마다 달라 현장 확인 필요",
+          "prompt": "집도의: 장을 꿰맬게요. 준비해 주세요.",
+          "hint": "잡고, 꿰매고, 씻고, 따로 둡니다.",
+          "cause": "장 안에는 균이 많아 닿은 기구를 깨끗한 기구와 섞지 않아야 합니다.",
+          "items": [
+            {
+              "id": "bowel_clamp",
+              "label": "장 겸자",
+              "result": "need",
+              "why": "새는 곳 양쪽을 부드럽게 잡아 막습니다."
+            },
+            {
+              "id": "suture",
+              "label": "장 봉합용 실",
+              "result": "need",
+              "why": "구멍을 꿰맵니다."
+            },
+            {
+              "id": "warm_saline",
+              "label": "따뜻한 식염수",
+              "result": "need",
+              "why": "배 안을 씻어 냅니다."
+            },
+            {
+              "id": "dirty_tray",
+              "label": "쓴 기구를 따로 둘 통",
+              "result": "need",
+              "why": "장에 닿은 기구를 깨끗한 기구와 나눕니다."
+            },
+            {
+              "id": "stapler",
+              "label": "자동 봉합기",
+              "result": "extra",
+              "why": "장을 잘라 이어야 할 때 쓰는 곳도 있습니다."
+            },
+            {
+              "id": "drill",
+              "label": "뼈 드릴",
+              "result": "no",
+              "why": "뼈 수술에 쓰는 기구입니다."
+            },
+            {
+              "id": "scope",
+              "label": "복강경 카메라",
+              "result": "no",
+              "why": "이미 배를 열어 직접 보고 있습니다."
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "count",
+          "title": "새 기구와 거즈가 한꺼번에 들어왔다",
+          "tier": "guide",
+          "src": [
+            "C1",
+            "A1"
+          ],
+          "prompt": "새 기구와 거즈가 들어왔습니다. 모두 서두르고 있습니다.",
+          "hint": "급할수록 빠뜨리기 쉬운 일이 있습니다.",
+          "cause": "모두 서두를 때는 새 물건을 받고 세는 일이 가장 먼저 빠집니다.",
+          "options": [
+            {
+              "id": "count_now",
+              "label": "순회와 함께 바로 세고 기록한다",
+              "result": "correct",
+              "why": "수술 중에 추가된 것은 들어온 그때 세고 바로 기록합니다."
+            },
+            {
+              "id": "count_later",
+              "label": "급하니 끝나면 한꺼번에 센다",
+              "result": "wrong",
+              "why": "처음 수를 모르면 마지막 카운트가 맞는지 알 수 없습니다.",
+              "harm": "두 수술 중 어디에 거즈가 남았는지 알 수 없게 됩니다."
+            },
+            {
+              "id": "trust_label",
+              "label": "포장에 적힌 수를 그대로 적는다",
+              "result": "wrong",
+              "why": "적힌 수와 실제가 다를 수 있어 함께 세어 확인합니다.",
+              "harm": "없는 거즈를 찾거나, 남은 거즈를 놓칠 수 있습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "em_vessel",
+      "surgery": "fx_fixation",
+      "title": "골절 수술 중에 큰 혈관에서 피가 난다",
+      "added": "혈관 봉합",
+      "target": "leg",
+      "scene": "부러진 다리뼈를 금속판으로 고정하는 중입니다.",
+      "cues": [
+        "집도의: 잠깐, 멈춰 봐요.",
+        "전공의: 어, 어…",
+        "(집도의의 손이 빨라집니다)"
+      ],
+      "avoid": [
+        "다리에",
+        "피가",
+        "출혈",
+        "혈관",
+        "솟"
+      ],
+      "found": "다리 상처에서 피가 빠르게 차오릅니다.",
+      "steps": [
+        {
+          "kind": "choice",
+          "id": "tell",
+          "title": "가장 먼저 할 일",
+          "tier": "field",
+          "src": [],
+          "note": "출처 없이 있을 법한 상황으로 만들었다. 순서와 방법은 병원마다 달라 현장 확인 필요",
+          "prompt": "집도의가 손으로 누르고 있습니다.",
+          "hint": "지금 집도의의 손은 자유롭지 않습니다.",
+          "cause": "부러진 뼈 끝이나 드릴이 가까운 혈관을 건드리면 피가 갑자기 많이 납니다.",
+          "options": [
+            {
+              "id": "gauze_call",
+              "label": "큰 거즈를 건네고 순회에게 도움을 부른다",
+              "result": "correct",
+              "why": "누를 것을 먼저 주고, 사람과 혈관 기구를 부릅니다."
+            },
+            {
+              "id": "ask_what",
+              "label": "무엇이 필요한지 말할 때까지 기다린다",
+              "result": "wrong",
+              "why": "누르는 중에는 하나하나 말하기 어렵습니다.",
+              "harm": "피가 안 보이게 고여 혈관을 찾는 데 오래 걸릴 수 있습니다."
+            },
+            {
+              "id": "plate_on",
+              "label": "금속판 고정을 먼저 끝내자고 한다",
+              "result": "wrong",
+              "why": "순서는 의사가 정하고, 지금은 피를 막는 것이 먼저입니다.",
+              "harm": "피를 많이 잃어 환자 상태가 빠르게 나빠질 수 있습니다."
+            }
+          ]
+        },
+        {
+          "kind": "kit",
+          "id": "kit",
+          "title": "혈관 봉합 준비",
+          "tier": "field",
+          "src": [],
+          "note": "출처 없이 있을 법한 준비로 만들었다. 세트 구성은 병원마다 달라 현장 확인 필요",
+          "prompt": "집도의: 혈관부터 꿰맬게요.",
+          "hint": "막고, 들어 올리고, 가늘게 꿰맵니다.",
+          "cause": "누르는 것만으로 안 멈추면 혈관을 찾아 직접 꿰매야 합니다.",
+          "items": [
+            {
+              "id": "v_clamp",
+              "label": "혈관 겸자",
+              "result": "need",
+              "why": "혈관을 잠깐 막아 피를 멈춥니다."
+            },
+            {
+              "id": "v_suture",
+              "label": "아주 가는 혈관 봉합사",
+              "result": "need",
+              "why": "혈관 벽을 꿰맵니다."
+            },
+            {
+              "id": "v_loop",
+              "label": "혈관 고리",
+              "result": "need",
+              "why": "혈관을 걸어 부드럽게 들어 올립니다."
+            },
+            {
+              "id": "v_suction",
+              "label": "석션",
+              "result": "need",
+              "why": "피를 빼서 새는 곳을 보이게 합니다."
+            },
+            {
+              "id": "heparin",
+              "label": "헤파린 식염수",
+              "result": "extra",
+              "why": "쓰는지는 의사가 정합니다."
+            },
+            {
+              "id": "long_screw",
+              "label": "더 긴 나사",
+              "result": "no",
+              "why": "지금은 고정보다 피를 막는 것이 먼저입니다."
+            },
+            {
+              "id": "trocar",
+              "label": "트로카",
+              "result": "no",
+              "why": "복강경 구멍을 낼 때 쓰는 기구입니다."
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "count",
+          "title": "새 기구와 거즈가 한꺼번에 들어왔다",
+          "tier": "guide",
+          "src": [
+            "C1",
+            "A1"
+          ],
+          "prompt": "새 기구와 거즈가 들어왔습니다. 모두 서두르고 있습니다.",
+          "hint": "급할수록 빠뜨리기 쉬운 일이 있습니다.",
+          "cause": "모두 서두를 때는 새 물건을 받고 세는 일이 가장 먼저 빠집니다.",
+          "options": [
+            {
+              "id": "count_now",
+              "label": "순회와 함께 바로 세고 기록한다",
+              "result": "correct",
+              "why": "수술 중에 추가된 것은 들어온 그때 세고 바로 기록합니다."
+            },
+            {
+              "id": "count_later",
+              "label": "급하니 끝나면 한꺼번에 센다",
+              "result": "wrong",
+              "why": "처음 수를 모르면 마지막 카운트가 맞는지 알 수 없습니다.",
+              "harm": "두 수술 중 어디에 거즈가 남았는지 알 수 없게 됩니다."
+            },
+            {
+              "id": "trust_label",
+              "label": "포장에 적힌 수를 그대로 적는다",
+              "result": "wrong",
+              "why": "적힌 수와 실제가 다를 수 있어 함께 세어 확인합니다.",
+              "harm": "없는 거즈를 찾거나, 남은 거즈를 놓칠 수 있습니다."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "em_bile",
+      "surgery": "lap_chole",
+      "title": "담낭을 떼다가 담즙이 샌다",
+      "added": "담관 봉합",
+      "target": "monitor",
+      "scene": "담낭을 간에서 떼어 내는 중입니다.",
+      "cues": [
+        "집도의: 음, 잠깐만.",
+        "전공의: 색이 좀 다른데요?",
+        "(집도의가 카메라를 가까이 댑니다)"
+      ],
+      "avoid": [
+        "담즙",
+        "담관",
+        "누런",
+        "초록",
+        "화면",
+        "모니터"
+      ],
+      "found": "복강경 화면에 누런 초록빛 액체가 고입니다.",
+      "steps": [
+        {
+          "kind": "choice",
+          "id": "tell",
+          "title": "가장 먼저 할 일",
+          "tier": "field",
+          "src": [],
+          "note": "출처 없이 있을 법한 상황으로 만들었다. 순서와 방법은 병원마다 달라 현장 확인 필요",
+          "prompt": "집도의는 어디서 새는지 찾고 있습니다.",
+          "hint": "화면을 맑게 하고, 다음 일을 미리 떠올려 보세요.",
+          "cause": "염증이 심하면 담관과 주변이 붙어 있어 구별하기 어렵습니다.",
+          "options": [
+            {
+              "id": "wash_ready",
+              "label": "세척과 석션을 준비하고 순회에게 알린다",
+              "result": "correct",
+              "why": "새는 곳이 보여야 다음을 정할 수 있습니다. 순회는 필요한 세트를 찾습니다."
+            },
+            {
+              "id": "clip_give",
+              "label": "클립을 바로 건넨다",
+              "result": "wrong",
+              "why": "어디인지 모르고 집으면 더 크게 다칠 수 있습니다.",
+              "harm": "막으면 안 되는 관을 막아 황달이 생길 수 있습니다."
+            },
+            {
+              "id": "remove_first",
+              "label": "담낭을 먼저 꺼낼 주머니를 건넨다",
+              "result": "wrong",
+              "why": "새는 곳을 확인하는 것이 먼저입니다.",
+              "harm": "새는 곳을 못 본 채 끝나 배 안에 염증이 생길 수 있습니다."
+            }
+          ]
+        },
+        {
+          "kind": "kit",
+          "id": "kit",
+          "title": "담관 봉합 준비",
+          "tier": "field",
+          "src": [],
+          "note": "출처 없이 있을 법한 준비로 만들었다. 세트 구성은 병원마다 달라 현장 확인 필요",
+          "prompt": "집도의: 새는 곳을 꿰맬게요.",
+          "hint": "보이게 하고, 꿰매고, 고인 것을 밖으로 뺍니다.",
+          "cause": "담즙이 배 안에 고이면 염증을 일으켜, 새는 곳을 막고 밖으로 빼냅니다.",
+          "items": [
+            {
+              "id": "needle_driver",
+              "label": "복강경용 바늘 잡개",
+              "result": "need",
+              "why": "작은 구멍 안에서 바늘을 다룹니다."
+            },
+            {
+              "id": "fine_suture",
+              "label": "가는 봉합사",
+              "result": "need",
+              "why": "새는 곳을 꿰맵니다."
+            },
+            {
+              "id": "wash",
+              "label": "세척과 석션",
+              "result": "need",
+              "why": "고인 담즙을 씻고 빨아들입니다."
+            },
+            {
+              "id": "drain",
+              "label": "배액관",
+              "result": "need",
+              "why": "남은 액체가 밖으로 나오게 합니다."
+            },
+            {
+              "id": "open_set",
+              "label": "개복 세트",
+              "result": "extra",
+              "why": "복강경으로 어려우면 열 수도 있어 가까이 두기도 합니다."
+            },
+            {
+              "id": "bone_clamp",
+              "label": "뼈 겸자",
+              "result": "no",
+              "why": "뼈를 잡는 기구입니다."
+            },
+            {
+              "id": "fix_rod",
+              "label": "외고정 연결봉",
+              "result": "no",
+              "why": "뼈를 밖에서 고정할 때 씁니다."
+            }
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "count",
+          "title": "새 기구와 거즈가 한꺼번에 들어왔다",
+          "tier": "guide",
+          "src": [
+            "C1",
+            "A1"
+          ],
+          "prompt": "새 기구와 거즈가 들어왔습니다. 모두 서두르고 있습니다.",
+          "hint": "급할수록 빠뜨리기 쉬운 일이 있습니다.",
+          "cause": "모두 서두를 때는 새 물건을 받고 세는 일이 가장 먼저 빠집니다.",
+          "options": [
+            {
+              "id": "count_now",
+              "label": "순회와 함께 바로 세고 기록한다",
+              "result": "correct",
+              "why": "수술 중에 추가된 것은 들어온 그때 세고 바로 기록합니다."
+            },
+            {
+              "id": "count_later",
+              "label": "급하니 끝나면 한꺼번에 센다",
+              "result": "wrong",
+              "why": "처음 수를 모르면 마지막 카운트가 맞는지 알 수 없습니다.",
+              "harm": "두 수술 중 어디에 거즈가 남았는지 알 수 없게 됩니다."
+            },
+            {
+              "id": "trust_label",
+              "label": "포장에 적힌 수를 그대로 적는다",
+              "result": "wrong",
+              "why": "적힌 수와 실제가 다를 수 있어 함께 세어 확인합니다.",
+              "harm": "없는 거즈를 찾거나, 남은 거즈를 놓칠 수 있습니다."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

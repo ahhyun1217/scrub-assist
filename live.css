@@ -1,0 +1,49 @@
+:root { --c: #5fe8ff; --amber: #ffb848; --red: #ff7a6c; --green: #78ffaa; --ink: #ecfaff; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #06141a; color: var(--ink); font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif; line-height: 1.45; word-break: keep-all; }
+button, input { font: inherit; color: inherit; } h1, p { margin: 0; }
+#view, #hud, #lines { position: fixed; inset: 0; width: 100%; height: 100%; } #view canvas { display: block; width: 100%; height: 100%; }
+#hud, #lines { pointer-events: none; }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; box-shadow: inset 0 0 120px 24px rgba(3, 18, 26, .55); }
+/* 유리: 뒤가 비치고, 위쪽 가장자리에 빛이 맺힌다. 글자가 읽히도록 유리 뒤만 살짝 어둡게 한다 */
+.box, .tag, .voice, .senior, .sub, .note, header b, footer :is(input, button, a), #start :is(button, a) {
+  background: linear-gradient(150deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .05) 42%, rgba(255, 255, 255, .1));
+  -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(.46); backdrop-filter: blur(14px) saturate(170%) brightness(.46);
+  border: 1px solid rgba(255, 255, 255, .3);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .6), inset 1px 0 1px rgba(255, 255, 255, .2), inset 0 -12px 22px -14px rgba(255, 255, 255, .35), 0 12px 34px rgba(0, 20, 28, .28);
+  color: #fff; text-shadow: 0 1px 3px rgba(0, 20, 28, .55);
+}
+#hud > div > * { opacity: var(--a, 1); }
+header { position: fixed; left: 24px; right: 24px; top: 14px; display: flex; align-items: center; gap: 10px; font-size: 13px; z-index: 3; pointer-events: none; }
+header b { border-radius: 99px; padding: 5px 13px; font-style: normal; font-weight: 700; } header span { color: #fff; text-shadow: 0 1px 5px #000; }
+
+.box { position: absolute; border-radius: 24px; padding: 14px 22px 16px; }
+.box h2 { margin: 0 0 6px; font-size: 20px; color: color-mix(in srgb, var(--k) 45%, white); } .box p { font-size: 17px; min-height: 1.45em; }
+.item { display: flex; align-items: center; gap: 9px; margin-top: 4px; font-weight: 600; } .item i { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .75); display: grid; place-items: center; font-style: normal; font-size: 13px; }
+.item.ok { color: #d5f7e2; } .item.ok i { background: var(--green); border-color: var(--green); color: #05331a; text-shadow: none; }
+.ledger h2 { font-size: 15px; color: #fff; } .ledger b { font-size: 40px; line-height: 1; color: var(--k); font-variant-numeric: tabular-nums; } .ledger span { font-size: 14px; margin: 0 14px 0 6px; }
+.tag { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; border-radius: 99px; color: color-mix(in srgb, var(--k) 55%, white); font-weight: 700; font-size: 16px; padding: 5px 15px; }
+.alert { left: 50%; top: 62px; transform: translateX(-50%); width: max-content; max-width: 520px; padding: 18px 34px 20px 24px; border-radius: 30px; background: linear-gradient(150deg, color-mix(in srgb, var(--k) 46%, transparent), color-mix(in srgb, var(--k) 20%, transparent)); border: 1.5px solid color-mix(in srgb, var(--k) 80%, white); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7), 0 0 calc(18px + 26px * var(--p)) color-mix(in srgb, var(--k) 65%, transparent); }
+.alert h2 { display: flex; align-items: center; gap: 12px; font-size: 34px; line-height: 1.2; color: #fff; } .alert h2 i { width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #7a1d10; display: grid; place-items: center; font-style: normal; font-size: 26px; text-shadow: none; } .alert p { font-size: 20px; font-weight: 650; padding-left: 50px; }
+.voice { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; border-radius: 99px; padding: 11px 26px; font-size: 22px; font-weight: 700; white-space: nowrap; }
+.voice s { display: flex; gap: 3px; align-items: center; height: 22px; } .voice s u { width: 4px; background: var(--c); border-radius: 3px; }
+.senior { position: absolute; left: 446px; top: 62px; width: max-content; max-width: calc(100vw - 446px - 306px); min-width: 300px; border-radius: 24px; padding: 12px 24px 15px; }
+.senior small { display: block; color: #ffe2a0; font-weight: 800; font-size: 15px; } .senior p { font-size: 23px; font-weight: 650; }
+.sub { position: absolute; left: 50%; bottom: 42px; transform: translateX(-50%); width: max-content; max-width: 86vw; border-radius: 99px; padding: 9px 24px; font-size: 22px; font-weight: 600; } .sub small { color: #cdf5e6; font-size: 16px; margin-right: 10px; }
+.note { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); border-radius: 99px; padding: 14px 38px; font-size: 22px; font-weight: 700; }
+.end { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; background: rgba(4, 24, 30, .5); -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px); gap: 12px; text-shadow: 0 2px 10px rgba(0, 0, 0, .6); } .end h1 { font-size: 46px; } .end p { font-size: 21px; }
+
+footer { position: fixed; right: 18px; bottom: 16px; display: flex; gap: 10px; align-items: center; z-index: 5; } footer form { display: flex; gap: 6px; }
+footer input, footer button, footer a, #start button, #start a { border-radius: 99px; padding: 9px 17px; text-decoration: none; cursor: pointer; } footer input::placeholder { color: #e4f1f3; } footer input { width: 190px; cursor: text; }
+#next { background: var(--c); text-shadow: none; color: #04222c; font-weight: 800; } #next:disabled { opacity: .35; }
+#start { position: fixed; inset: 0; z-index: 6; display: grid; place-content: center; gap: 16px; text-align: center; background: rgba(4, 18, 24, .7); } #start h1 { font-size: 44px; } #start p { font-size: 19px; } #start div { display: flex; gap: 10px; justify-content: center; } #go { font-weight: 800; font-size: 19px; background: var(--c) !important; color: #04222c !important; text-shadow: none !important; }
+:is(button, input, a):focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hintbar { bottom: 96px; font-size: 17px; color: #ffe9b8; }
+#hud .end, #hud .report a { pointer-events: auto; }
+.report { position: static; min-width: 460px; text-align: left; } .report h2 { font-size: 28px; color: #fff; margin-bottom: 12px; } .report .item { font-size: 19px; margin-top: 9px; } .report .item em { margin-left: auto; padding-left: 26px; font-style: normal; font-weight: 500; color: #dff3f6; }
+.report .item:not(.ok) i { background: var(--red); border-color: var(--red); } .report .fine { font-size: 14px; margin-top: 12px; min-height: 0; color: #e4f1f3; } .report nav { display: flex; gap: 10px; margin-top: 16px; } .report a { border: 1px solid rgba(255, 255, 255, .5); border-radius: 99px; padding: 8px 18px; color: #fff; text-decoration: none; font-weight: 700; }
+#view { cursor: grab; touch-action: none; }
+.ledger { pointer-events: auto; cursor: pointer; }
+/* 아래쪽은 겹치지 않게 층을 나눈다: 묻기 칸 < 방 안의 말 < 조작 안내 < 내 질문과 선배의 답 */
+.sub { bottom: 74px; } .hintbar { bottom: 128px; } .voice { bottom: 184px; }
+.senior { left: 50%; top: auto; bottom: 184px; transform: translateX(-50%); max-width: min(640px, 92vw); }
